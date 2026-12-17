@@ -1,10 +1,16 @@
 # Mapiii · o mapa dos seus direitos
 
-Protótipo de estudo (FIAP, Global Solution CitizenTech, case **Citizen Assist AI**). Um assistente digital introdutório que orienta famílias de pessoas com deficiência, começando por quem usa cadeira de rodas, e cidadãos em geral sobre direitos e serviços públicos em São Paulo. Toda resposta vem com fonte verificável, data de conferência e aviso de limitação.
+**[Demo](https://gabrielroma0.github.io/mapiii-assistente/)** · **[Vídeo](https://youtu.be/iNYpNzrWweY)**
+
+Protótipo de estudo da Global Solution da FIAP, feito em dupla por Gabriel Botelho Romão e Thor Ferreira Camargo (case **Citizen Assist AI**, trilha CitizenTech). Um assistente digital introdutório que orienta famílias de pessoas com deficiência, começando por quem usa cadeira de rodas, e cidadãos em geral sobre direitos e serviços públicos em São Paulo. Toda resposta vem com fonte verificável, data de conferência e aviso de limitação.
 
 > **Sou um protótipo de estudo, não um canal oficial. Confirme nas fontes indicadas.**
 
 O mapa colaborativo de calçadas é só visão de futuro e não está implementado.
+
+## A base
+
+`data/kb.json` tem **14 fichas**, todas com fonte oficial e conferidas em **09/11/2026**. Entre elas: Bilhete Único Especial da pessoa com deficiência, BPC, Atende+, Passe Livre Interestadual e isenção de IPI e IOF na compra do carro. As outras cobrem Cartão DeFis, calçadas, Central 156, ouvidorias da Prefeitura e da SPTrans, reclamação de ônibus e renovação da CNH da pessoa com deficiência.
 
 > **Pegando o projeto agora?** Leia [PENDENCIAS.md](PENDENCIAS.md): o que está pronto, o que falta, o que é parte humana e em que ordem. O histórico de tudo o que foi feito está em [docs/registro.md](docs/registro.md), e as próximas melhorias, com ordem e plano, em [docs/plano-de-melhorias.md](docs/plano-de-melhorias.md).
 
@@ -29,7 +35,7 @@ O escopo segue o guia da dupla (versão 2, 04/11/2026): o produto em três atos,
 | **`avaliacao.html`** | Números do registro local anônimo e exportação em CSV. |
 | **Embarque garantido** (atrás da flag) | **Por ponto:** o próximo ônibus acessível que chega ao ponto e em quantos minutos, e quantos sem acessibilidade passam antes, segundo a SPTrans. **Por linha:** quantos veículos da linha estão acessíveis agora. Com modo exemplo. Veja a seção própria abaixo. |
 
-Telas que dependem de conteúdo (Mostre ao motorista, modelos de pedido, laudo, atalhos) só aparecem quando a base tiver fichas com esses campos. Em `npm run dev`, a base fictícia de exemplo mostra todas.
+Telas que dependem de conteúdo (Mostre ao motorista, modelos de pedido, laudo, atalhos) só aparecem quando a base tiver fichas com esses campos. Para ver todas com a base fictícia de exemplo, rode o `npm run dev` com `VITE_BASE_EXEMPLO=true`.
 
 O app funciona sem internet depois da primeira visita e pode ser instalado (PWA).
 
@@ -57,7 +63,7 @@ npm run dev
 
 Abra o endereço que aparecer (normalmente http://localhost:5173).
 
-> Enquanto `data/kb.json` estiver vazio, o `npm run dev` usa uma **base de exemplo fictícia** (`src/app/kb-exemplo.ts`) para dar para ver as telas, com uma faixa no topo avisando. Ela não entra no build de produção. A vitrine de componentes fica em http://localhost:5173/#/componentes, também só em desenvolvimento.
+> O `npm run dev` usa a base real. Com `VITE_BASE_EXEMPLO=true` (ou se `data/kb.json` ficar vazio), ele troca para uma **base de exemplo fictícia** (`src/app/kb-exemplo.ts`), com uma faixa no topo avisando. Ela nunca entra no build de produção. A vitrine de componentes fica em http://localhost:5173/#/componentes, também só em desenvolvimento.
 
 ### Build de produção
 
@@ -90,7 +96,7 @@ Checa os tipos (TypeScript), roda os testes e valida os arquivos de `data/`. Rod
 | `npm run typecheck` | Só a checagem de tipos. |
 | `npm run test:watch` | Testes em modo contínuo, enquanto você edita. |
 | `npm run validar-kb` | Confere `kb.json`, `dominios-oficiais.json` e `servicos-valores.json` contra os esquemas e lista cada problema. |
-| `npm run auditar-perguntas` | Falha se houver pergunta da triagem que nenhuma condição da base usa, ou condição que cita pergunta inexistente. **Com a base vazia, todas aparecem como sem uso: é esperado.** |
+| `npm run auditar-perguntas` | Falha se houver pergunta da triagem que nenhuma condição da base usa, ou condição que cita pergunta inexistente. Hoje acusa 4 perguntas sem uso (`p_quem`, `p_faixa`, `p_laudo`, `p_subprefeitura`); a triagem já esconde perguntas que nenhuma ficha usa, então isso não aparece no app. |
 | `npm run test:banco` | Aplica as migrações do Supabase num Postgres descartável (Docker) e roda os testes de RLS. |
 
 ## Como avaliar
@@ -177,16 +183,17 @@ O mesmo código de `src/core/` roda no navegador, nos testes e no `npm run eval`
 
 ## Limitações conhecidas
 
-- **A base ainda está vazia.** O app de produção só mostra direitos depois que as fichas com fonte forem coladas em `data/kb.json`. Também estão vazios `servicos-valores.json` e o grupo `teste` dos gabaritos.
-- A lista das 32 subprefeituras em `data/perguntas.json` precisa ser conferida com a fonte da Prefeitura.
+- **A base é pequena:** 14 fichas, só de São Paulo, conferidas em 09/11/2026. Direitos e valores mudam; cada ficha precisa ser reconferida na fonte (o app avisa quando passa de 6 meses). `servicos-valores.json` tem 1 valor cadastrado.
 - "Conferir se é oficial" só compara com listas locais: não garante nada, e a tela diz isso.
 - O registro de uso fica só em cada aparelho. Para juntar números de várias pessoas, cada uma precisa exportar o CSV.
 - O desenho do personagem não tem versão própria para o tema escuro (lacuna do design system). O design system também não tem ícone de microfone nem de alto-falante: falar e ouvir usam o ícone de conversa, sempre com texto.
 - Voz (falar e ouvir) depende do navegador: some onde não houver suporte. Ainda não testada num celular.
 - Prompt de instalação do PWA ainda não testado num celular.
-- Embarque: a API real da SPTrans ainda não foi chamada (falta o token); só o modo exemplo e o simulador foram testados.
+- **Embarque garantido (SPTrans / Olho Vivo):** é o único recurso que usa a SPTrans e fica atrás de uma feature flag (`VITE_EMBARQUE_ATIVO`). A API ainda **não foi chamada com um token real**: só o modo exemplo e o simulador foram testados. Não há dado em tempo real confirmado; na demo, use "Ver exemplo".
 
 ## Embarque garantido (diferencial, desligado por padrão)
+
+> **Estado atual:** a integração com a SPTrans está escrita e testada contra um simulador, mas ainda não foi chamada com token real. O que segue descreve o funcionamento previsto.
 
 Apps comuns mostram o próximo ônibus; o Mapiii mostra o próximo que a pessoa consegue usar. Por padrão a busca é **por ponto**: a pessoa digita o nome do ponto ou da rua, escolhe o ponto e vê o próximo ônibus acessível e em quantos minutos chega, segundo a API Olho Vivo da SPTrans (`/Parada/Buscar` e `/Previsao/Parada`). Também dá para buscar **por linha** e ver quantos veículos em operação são acessíveis agora. **Nunca usa a localização da pessoa:** a busca é só pelo texto digitado. O que foi confirmado na documentação da API está em [data/README.md](data/README.md).
 
